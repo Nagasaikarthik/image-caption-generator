@@ -1,0 +1,6 @@
+============================================================
+  Image Caption Generator - Real-World AI
+  Open http://localhost:8000 in your browser
+============================================================
+[app] Loading BLIP model: Salesforce/blip-image-captioning-base
+[app] (First run downloads ~900 MB from HuggingFace — cached after that)

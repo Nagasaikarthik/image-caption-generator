@@ -1,0 +1,92 @@
+# Image Caption Generator - main configuration
+# All paths are relative to the project root unless absolute.
+
+project:
+  name: image-caption-generator
+  seed: 42
+  device: cuda  # 'cuda', 'cpu', or 'mps'
+
+paths:
+  data_root: data/
+  checkpoints: checkpoints/
+  logs: logs/
+  artifacts: artifacts/
+
+# ----------------------------------------------------------------------
+# Data
+# ----------------------------------------------------------------------
+data:
+  dataset: flickr8k          # 'flickr8k' | 'coco' | 'custom'
+  image_dir: data/Flickr8k/Images
+  captions_file: data/Flickr8k/captions.txt
+  train_split: 0.85
+  val_split: 0.10
+  test_split: 0.05
+
+  image_size: 224
+  max_caption_length: 30
+  vocab_size: 10000
+  min_word_freq: 5
+
+  # Augmentation
+  augment:
+    horizontal_flip: true
+    color_jitter: 0.2
+    random_crop_pad: 8
+
+# ----------------------------------------------------------------------
+# Model
+# ----------------------------------------------------------------------
+model:
+  architecture: cnn_lstm     # 'cnn_lstm' | 'cnn_transformer'
+  encoder:
+    backbone: resnet50       # 'resnet50' | 'resnet101' | 'efficientnet_b0'
+    pretrained: true
+    freeze: true             # freeze encoder weights for faster training
+    feature_dim: 2048
+
+  decoder:
+    embed_dim: 512
+    hidden_dim: 512
+    num_layers: 1
+    dropout: 0.5
+    attention_dim: 512       # for cnn_lstm
+    num_heads: 8             # for cnn_transformer
+    ff_dim: 2048             # for cnn_transformer
+
+# ----------------------------------------------------------------------
+# Training
+# ----------------------------------------------------------------------
+training:
+  epochs: 30
+  batch_size: 64
+  num_workers: 4
+  learning_rate: 4.0e-4
+  encoder_lr: 1.0e-4         # used when fine-tuning the encoder
+  weight_decay: 1.0e-5
+  grad_clip: 5.0
+  scheduler: cosine          # 'cosine' | 'plateau' | 'none'
+  warmup_steps: 500
+  early_stopping_patience: 5
+  mixed_precision: true
+
+# ----------------------------------------------------------------------
+# Inference
+# ----------------------------------------------------------------------
+inference:
+  backend: blip              # 'blip' | 'cnn_lstm' | 'cnn_transformer'
+  blip_model: Salesforce/blip-image-captioning-base
+  beam_size: 5
+  max_length: 30
+  min_length: 5
+  repetition_penalty: 1.2
+  length_penalty: 1.0
+
+# ----------------------------------------------------------------------
+# Logging / Tracking
+# ----------------------------------------------------------------------
+logging:
+  level: INFO
+  json_format: true
+  mlflow_tracking_uri: file:./mlruns
+  mlflow_experiment: image-caption-generator

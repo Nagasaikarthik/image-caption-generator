@@ -1,0 +1,145 @@
+{
+  "demo": "synthetic_shapes",
+  "architecture": "cnn_lstm",
+  "epochs": 18,
+  "train_samples": 252,
+  "val_samples": 36,
+  "vocab_size": 17,
+  "trainable_params": 332178,
+  "total_params": 332178,
+  "training_history": [
+    {
+      "epoch": 1,
+      "train_loss": 3.3028531074523926,
+      "val_loss": 2.773218870162964
+    },
+    {
+      "epoch": 2,
+      "train_loss": 3.0506781935691833,
+      "val_loss": 2.5889848470687866
+    },
+    {
+      "epoch": 3,
+      "train_loss": 2.8349234759807587,
+      "val_loss": 2.2485461235046387
+    },
+    {
+      "epoch": 4,
+      "train_loss": 2.6380327939987183,
+      "val_loss": 1.9699884057044983
+    },
+    {
+      "epoch": 5,
+      "train_loss": 2.447497010231018,
+      "val_loss": 1.734967589378357
+    },
+    {
+      "epoch": 6,
+      "train_loss": 2.24429789185524,
+      "val_loss": 1.5097962021827698
+    },
+    {
+      "epoch": 7,
+      "train_loss": 2.045159935951233,
+      "val_loss": 1.298127293586731
+    },
+    {
+      "epoch": 8,
+      "train_loss": 1.8474842756986618,
+      "val_loss": 1.108694314956665
+    },
+    {
+      "epoch": 9,
+      "train_loss": 1.6649842113256454,
+      "val_loss": 0.9407700896263123
+    },
+    {
+      "epoch": 10,
+      "train_loss": 1.5075755566358566,
+      "val_loss": 0.8044098019599915
+    },
+    {
+      "epoch": 11,
+      "train_loss": 1.3644257187843323,
+      "val_loss": 0.6694298088550568
+    },
+    {
+      "epoch": 12,
+      "train_loss": 1.2485916763544083,
+      "val_loss": 0.5549035668373108
+    },
+    {
+      "epoch": 13,
+      "train_loss": 1.1535228490829468,
+      "val_loss": 0.46380840241909027
+    },
+    {
+      "epoch": 14,
+      "train_loss": 1.07602559030056,
+      "val_loss": 0.40092378854751587
+    },
+    {
+      "epoch": 15,
+      "train_loss": 1.0167148858308792,
+      "val_loss": 0.34767182171344757
+    },
+    {
+      "epoch": 16,
+      "train_loss": 0.9705436304211617,
+      "val_loss": 0.31713517010211945
+    },
+    {
+      "epoch": 17,
+      "train_loss": 0.9288770258426666,
+      "val_loss": 0.2806939035654068
+    },
+    {
+      "epoch": 18,
+      "train_loss": 0.893560603260994,
+      "val_loss": 0.2516357824206352
+    }
+  ],
+  "metrics": {
+    "bleu1": 0.9285714285714286,
+    "bleu2": 0.8796644381862461,
+    "bleu3": 0.8151622077514581,
+    "bleu4": 0.7627865593709942,
+    "rouge_l": 0.9285714285714286,
+    "cider_lite": 0.7717261904761905
+  },
+  "predictions": [
+    {
+      "reference": "a yellow triangle on a white background",
+      "hypothesis": "a yellow triangle on a white background"
+    },
+    {
+      "reference": "a yellow triangle on a black background",
+      "hypothesis": "a yellow triangle on a black background"
+    },
+    {
+      "reference": "a yellow circle on a gray background",
+      "hypothesis": "a yellow square on a gray background"
+    },
+    {
+      "reference": "a blue square on a black background",
+      "hypothesis": "a blue circle on a black background"
+    },
+    {
+      "reference": "a red circle on a white background",
+      "hypothesis": "a red circle on a white background"
+    },
+    {
+      "reference": "a yellow triangle on a gray background",
+      "hypothesis": "a yellow triangle on a gray background"
+    },
+    {
+      "reference": "a blue square on a white background",
+      "hypothesis": "a blue circle on a white background"
+    },
+    {
+      "reference": "a blue circle on a gray background",
+      "hypothesis": "a blue triangle on a gray background"
+    }
+  ],
+  "note": "This is a sandbox demo on synthetic shape images. The model was trained from scratch (no pre-trained encoder) for 18 epochs on CPU. For real-world image captioning, train on Flickr8k or COCO with ImageNet-pretrained ResNet50, or use the included BLIP backend in the API for instant high-quality captions on real photos."
+}

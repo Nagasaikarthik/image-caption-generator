@@ -1,0 +1,34 @@
+services:
+  api:
+    build: .
+    image: image-caption-generator:latest
+    ports:
+      - "8000:8000"
+    environment:
+      CAPTION_BACKEND: blip
+      CAPTION_BLIP_MODEL: Salesforce/blip-image-captioning-base
+      CAPTION_DEVICE: auto
+      CAPTION_LOG_LEVEL: INFO
+      CAPTION_LOG_JSON: "true"
+    volumes:
+      # Cache HuggingFace downloads across restarts
+      - hf_cache:/root/.cache/huggingface
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./scripts/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  hf_cache:
