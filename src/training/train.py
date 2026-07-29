@@ -12,7 +12,7 @@ from pathlib import Path
 import torch
 from torch.utils.data import DataLoader, random_split
 
-from src.data.dataset import Flickr8kDataset, caption_collate_fn
+from src.data.dataset import CaptionDataset, Flickr8kDataset, caption_collate_fn
 from src.data.preprocessing import build_eval_transform, build_train_transform
 from src.data.tokenizer import CaptionTokenizer
 from src.models.caption_model import CaptionModel
@@ -60,6 +60,37 @@ def build_tokenizer(captions_file: Path, vocab_size: int, min_freq: int, save_pa
     return tok
 
 
+def build_splits(full_train, cfg: dict, tokenizer, eval_tf):
+    """Split into (train, val, test) with the correct transform on each.
+
+    ``random_split`` returns Subset *views* over ONE shared dataset object, so
+    `val_ds.dataset.transform = eval_tf` would also overwrite the transform the
+    train split reads — silently disabling augmentation for the whole run.
+    Instead the eval splits get their own dataset instance sharing the same
+    parsed samples. Both splits use the same seed, so the index partition is
+    identical and no sample leaks between them.
+    """
+    full_eval = CaptionDataset(
+        samples=full_train.samples,
+        tokenizer=tokenizer,
+        transform=eval_tf,
+        max_length=cfg["data"]["max_caption_length"],
+        image_root=cfg["data"]["image_dir"],
+    )
+
+    n = len(full_train)
+    n_train = int(n * cfg["data"]["train_split"])
+    n_val = int(n * cfg["data"]["val_split"])
+    lengths = [n_train, n_val, n - n_train - n_val]
+    seed = cfg["project"]["seed"]
+
+    train_ds = random_split(full_train, lengths, generator=torch.Generator().manual_seed(seed))[0]
+    _, val_ds, test_ds = random_split(
+        full_eval, lengths, generator=torch.Generator().manual_seed(seed)
+    )
+    return train_ds, val_ds, test_ds
+
+
 def main() -> None:
     args = parse_args()
     cfg = load_yaml(args.config)
@@ -93,23 +124,14 @@ def main() -> None:
     )
     eval_tf = build_eval_transform(image_size=cfg["data"]["image_size"])
 
-    full = Flickr8kDataset.from_captions_file(
+    full_train = Flickr8kDataset.from_captions_file(
         captions_file=cfg["data"]["captions_file"],
         image_dir=cfg["data"]["image_dir"],
         tokenizer=tokenizer,
         transform=train_tf,
         max_length=cfg["data"]["max_caption_length"],
     )
-
-    n = len(full)
-    n_train = int(n * cfg["data"]["train_split"])
-    n_val = int(n * cfg["data"]["val_split"])
-    n_test = n - n_train - n_val
-    train_ds, val_ds, test_ds = random_split(
-        full, [n_train, n_val, n_test], generator=torch.Generator().manual_seed(cfg["project"]["seed"])
-    )
-    val_ds.dataset.transform = eval_tf  # type: ignore[attr-defined]
-    test_ds.dataset.transform = eval_tf  # type: ignore[attr-defined]
+    train_ds, val_ds, test_ds = build_splits(full_train, cfg, tokenizer, eval_tf)
 
     train_loader = DataLoader(
         train_ds,
@@ -192,6 +214,7 @@ def main() -> None:
         config=trainer_cfg,
         device=device,
         mlflow_run=run,
+        checkpoint_meta={"image_size": cfg["data"]["image_size"]},
     )
 
     result = trainer.fit()

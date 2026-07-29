@@ -32,6 +32,21 @@ class CaptionModel(nn.Module):
         super().__init__()
         self.architecture = architecture
 
+        # Everything needed to rebuild this model at load time. Saved into
+        # checkpoints so inference can reconstruct the exact same shapes.
+        self.hparams = {
+            "vocab_size": vocab_size,
+            "architecture": architecture,
+            "encoder_backbone": encoder_backbone,
+            "embed_dim": embed_dim,
+            "hidden_dim": hidden_dim,
+            "attention_dim": attention_dim,
+            "num_heads": num_heads,
+            "num_layers": num_layers,
+            "ff_dim": ff_dim,
+            "max_len": max_len,
+        }
+
         self.encoder = CNNEncoder(
             backbone=encoder_backbone,
             pretrained=encoder_pretrained,
