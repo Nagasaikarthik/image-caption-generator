@@ -124,6 +124,9 @@ class Captioner:
             num_layers=cfg.get("num_layers", 6),
             ff_dim=cfg.get("ff_dim", 2048),
             dropout=0.0,
+            # Must match training: PositionalEncoding registers a (1, max_len, D)
+            # buffer, so a mismatch fails load_state_dict for cnn_transformer.
+            max_len=cfg.get("max_len", 50),
         ).to(self.device)
 
         self.model.load_state_dict(ckpt["model_state_dict"])

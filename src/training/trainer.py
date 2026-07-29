@@ -55,6 +55,7 @@ class Trainer:
         config: TrainerConfig,
         device: torch.device,
         mlflow_run=None,
+        checkpoint_meta: dict | None = None,
     ) -> None:
         self.model = model.to(device)
         self.train_loader = train_loader
@@ -63,6 +64,9 @@ class Trainer:
         self.config = config
         self.device = device
         self.mlflow_run = mlflow_run
+        # Extra values inference needs that the model itself doesn't know
+        # (e.g. image_size, which lives in the data config).
+        self.checkpoint_meta = dict(checkpoint_meta or {})
 
         # Two-group optimizer: encoder uses smaller LR when fine-tuning
         encoder_params = [p for p in model.encoder.parameters() if p.requires_grad]
@@ -239,13 +243,19 @@ class Trainer:
 
     # ------------------------------------------------------------------
     def _save_checkpoint(self, path: Path, epoch: int, metrics: dict) -> None:
+        # ``config`` must carry the MODEL hyperparameters — that is what
+        # Captioner._init_custom reads to rebuild the network at load time.
+        # Saving the TrainerConfig here instead makes every checkpoint
+        # unloadable at non-default dims.
+        model_config = {**getattr(self.model, "hparams", {}), **self.checkpoint_meta}
         torch.save(
             {
                 "epoch": epoch,
                 "model_state_dict": self.model.state_dict(),
                 "optimizer_state_dict": self.optimizer.state_dict(),
                 "metrics": metrics,
-                "config": asdict(self.config),
+                "config": model_config,
+                "trainer_config": asdict(self.config),
             },
             path,
         )
